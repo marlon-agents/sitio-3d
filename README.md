@@ -54,3 +54,17 @@ Só o Sítio (casa, pomar, riacho) com 1 missão completa, pra validar o 3D e a 
 - Godot 4 + GDScript
 - Câmera em 3ª pessoa
 - Export Web (WebAssembly) pra jogar no navegador
+
+## Status do protótipo (v2)
+
+Cena 3D rodando no Godot 4.4: câmera em 3ª pessoa, céu pintado procedural, trilha de terra, personagem e natureza com assets low-poly prontos. Em andamento: iluminação dourada estilo Moonrite, grama densa com vento, casa de fazenda de verdade e personagens definitivos.
+
+## Licença e créditos
+
+- **Código:** MIT (ver LICENSE). © 2026 Marlon Ferreira de Moura.
+- **Mundo e personagens:** obra de Monteiro Lobato em domínio público no Brasil desde 2019.
+- **Assets 3D (todos CC0):**
+  - KayKit Character Pack Adventures e City Builder Bits, por Kay Lousberg (CC0) — github.com/KayKit-Game-Assets
+  - Quaternius Stylized Nature Megakit e Farm Animals, por Quaternius (CC0) — quaternius.com
+
+Nenhum asset copia a série da Globo ou ilustrações de edições dos livros.
