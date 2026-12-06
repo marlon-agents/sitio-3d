@@ -133,10 +133,10 @@ void light() {
 	add_child(ground)
 
 	# --- House (KayKit building as farmhouse stand-in) ---
-	sc("res://building_C.gltf", Vector3(0, 0, -11.5), PI, 1.5)
+	sc("res://assets/building_C.gltf", Vector3(0, 0, -11.5), PI, 1.5)
 
 	# --- Rabicó: pig near the house ---
-	var pig := sc("res://Pig.obj", Vector3(2.9, 0, -6.8), -0.6, 0.02)
+	var pig := sc("res://assets/Pig.obj", Vector3(2.9, 0, -6.8), -0.6, 0.02)
 	var pink := StandardMaterial3D.new()
 	pink.albedo_color = Color(0.95, 0.65, 0.65)
 	if pig is MeshInstance3D:
@@ -147,7 +147,7 @@ void light() {
 				child.material_override = pink
 
 	# --- Hero (Mage as Emília stand-in) ---
-	hero = sc("res://Mage.glb", Vector3(0.9, 0, -1.4), 0.35, 1.1)
+	hero = sc("res://assets/Mage.glb", Vector3(0.9, 0, -1.4), 0.35, 1.1)
 	hero_anim = hero.find_child("AnimationPlayer", true, false) as AnimationPlayer
 	if hero_anim:
 		for cand in ["Idle", "Idle_2", "Walk", "Walking_A"]:
@@ -167,7 +167,7 @@ void light() {
 			continue
 		if p.z > -6.0 and abs(p.x) < 8.0:
 			continue
-		sc("res://%s.gltf" % trees[rng.randi() % trees.size()], p, rng.randf_range(0, TAU), rng.randf_range(0.8, 1.4))
+		sc("res://assets/%s.gltf" % trees[rng.randi() % trees.size()], p, rng.randf_range(0, TAU), rng.randf_range(0.8, 1.4))
 
 	var bushes := ["Bush_Large_Flowers", "Bush_Common_Flowers", "Plant_1_Big"]
 	for i in 10:
@@ -180,7 +180,7 @@ void light() {
 			continue
 		if p.z > -6.0 and abs(p.x) < 8.0:
 			continue
-		sc("res://%s.gltf" % bushes[rng.randi() % bushes.size()], p, rng.randf_range(0, TAU), rng.randf_range(0.8, 1.3))
+		sc("res://assets/%s.gltf" % bushes[rng.randi() % bushes.size()], p, rng.randf_range(0, TAU), rng.randf_range(0.8, 1.3))
 
 	for i in 26:
 		var a := rng.randf_range(0, TAU)
@@ -192,7 +192,7 @@ void light() {
 			continue
 		if p.z > -6.0 and abs(p.x) < 8.0:
 			continue
-		sc("res://Flower_%d_Group.gltf" % (3 if i % 2 == 0 else 4), p, rng.randf_range(0, TAU), rng.randf_range(0.9, 1.4))
+		sc("res://assets/Flower_%d_Group.gltf" % (3 if i % 2 == 0 else 4), p, rng.randf_range(0, TAU), rng.randf_range(0.9, 1.4))
 
 	var grasses := ["Grass_Common_Tall", "Grass_Wispy_Tall"]
 	for i in 90:
@@ -205,7 +205,7 @@ void light() {
 			continue
 		if p.z > -6.0 and abs(p.x) < 8.0:
 			continue
-		sc("res://%s.gltf" % grasses[rng.randi() % grasses.size()], p, rng.randf_range(0, TAU), rng.randf_range(0.9, 1.6))
+		sc("res://assets/%s.gltf" % grasses[rng.randi() % grasses.size()], p, rng.randf_range(0, TAU), rng.randf_range(0.9, 1.6))
 
 	var rocks := ["Rock_Big_1", "Rock_Big_2", "RockPath_Round_Small_1"]
 	for i in 6:
@@ -218,9 +218,9 @@ void light() {
 			continue
 		if p.z > -6.0 and abs(p.x) < 8.0:
 			continue
-		sc("res://%s.gltf" % rocks[rng.randi() % rocks.size()], p, rng.randf_range(0, TAU), rng.randf_range(0.6, 1.2))
+		sc("res://assets/%s.gltf" % rocks[rng.randi() % rocks.size()], p, rng.randf_range(0, TAU), rng.randf_range(0.6, 1.2))
 
-	sc("res://Mushroom_RedCap.gltf", Vector3(-3.2, 0, 2.5), 0.0, 1.4)
+	sc("res://assets/Mushroom_RedCap.gltf", Vector3(-3.2, 0, 2.5), 0.0, 1.4)
 
 	# --- Camera: slow 3rd-person drift framing hero + house ---
 	cam = Camera3D.new()
