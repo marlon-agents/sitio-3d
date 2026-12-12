@@ -15,6 +15,8 @@ var hero: Node3D
 var hero_anim: AnimationPlayer
 var sky_mat: ShaderMaterial
 var ground_mat: ShaderMaterial
+var water_mat: ShaderMaterial
+var ray_mat: ShaderMaterial
 var rng := RandomNumberGenerator.new()
 
 func sc(path: String, pos: Vector3, yaw := 0.0, s := 1.0) -> Node3D:
@@ -136,7 +138,7 @@ void light() {
 	sc("res://assets/building_C.gltf", Vector3(0, 0, -11.5), PI, 1.5)
 
 	# --- Rabicó: pig near the house ---
-	var pig := sc("res://assets/Pig.obj", Vector3(2.9, 0, -6.8), -0.6, 0.02)
+	var pig := sc("res://assets/Pig.obj", Vector3(1.8, 0, -8.4), -0.6, 0.11)
 	var pink := StandardMaterial3D.new()
 	pink.albedo_color = Color(0.95, 0.65, 0.65)
 	if pig is MeshInstance3D:
@@ -145,6 +147,22 @@ void light() {
 		for child in pig.get_children():
 			if child is MeshInstance3D:
 				child.material_override = pink
+
+	# --- Farm animals (Quaternius Farm Animals, CC0) ---
+	var farm := [
+		["res://assets/Cow.glb", Vector3(3.2, 0.0, -5.5), -0.9, 0.22],
+		["res://assets/Sheep.glb", Vector3(-3.0, 0.0, -2.2), 0.7, 0.2],
+		["res://assets/Horse.glb", Vector3(-5.2, 0.0, -0.8), -2.6, 0.24],
+	]
+	for f in farm:
+		var animal := sc(f[0], f[1], f[2], f[3])
+		if animal:
+			var ap := animal.find_child("AnimationPlayer", true, false) as AnimationPlayer
+			if ap:
+				for a in ap.get_animation_list():
+					if "Idle" in a:
+						ap.play(a)
+						break
 
 	# --- Hero (Mage as Emília stand-in) ---
 	hero = sc("res://assets/Mage.glb", Vector3(0.9, 0, -1.4), 0.35, 1.1)
@@ -222,6 +240,75 @@ void light() {
 
 	sc("res://assets/Mushroom_RedCap.gltf", Vector3(-3.2, 0, 2.5), 0.0, 1.4)
 
+	# --- Pond: painted water with moving glints and foam edge ---
+	var wsh := Shader.new()
+	wsh.code = """
+shader_type spatial;
+render_mode unshaded, cull_disabled;
+uniform float time;
+float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+float noise(vec2 p) {
+	vec2 i = floor(p); vec2 f = fract(p);
+	f = f * f * (3.0 - 2.0 * f);
+	return mix(mix(hash(i), hash(i + vec2(1, 0)), f.x), mix(hash(i + vec2(0, 1)), hash(i + vec2(1, 1)), f.x), f.y);
+}
+void fragment() {
+	vec2 p = UV * 2.0 - 1.0;
+	float r = length(p);
+	if (r > 1.0) { discard; }
+	vec3 deep = vec3(0.07, 0.27, 0.50);
+	vec3 shal = vec3(0.18, 0.50, 0.60);
+	vec3 col = mix(deep, shal, smoothstep(0.15, 0.95, r));
+	float w = noise(p * 5.0 + vec2(time * 0.12, time * 0.07));
+	float w2 = noise(p * 9.0 - vec2(time * 0.09, time * 0.11));
+	float glint = smoothstep(0.72, 0.86, w * 0.6 + w2 * 0.4);
+	col = mix(col, vec3(0.95, 0.97, 0.90), glint * 0.5);
+	float wob = noise(p * 6.0 + vec2(time * 0.05));
+	float foam = smoothstep(0.88, 0.97, r + (wob - 0.5) * 0.08);
+	col = mix(col, vec3(0.92, 0.96, 0.88), foam * 0.9);
+	ALBEDO = col;
+}
+"""
+	water_mat = ShaderMaterial.new()
+	water_mat.shader = wsh
+	var pond_mesh := PlaneMesh.new()
+	pond_mesh.size = Vector2(7.0, 7.0)
+	var pond := MeshInstance3D.new()
+	pond.mesh = pond_mesh
+	pond.material_override = water_mat
+	pond.position = Vector3(-5.5, 0.04, -5.5)
+	add_child(pond)
+
+	# --- God rays: crossed additive quads leaning with the sun ---
+	var rsh := Shader.new()
+	rsh.code = """
+shader_type spatial;
+render_mode unshaded, blend_add, cull_disabled, fog_disabled;
+uniform float time;
+void fragment() {
+	float edge = smoothstep(0.0, 0.35, UV.x) * smoothstep(1.0, 0.65, UV.x);
+	float yfade = smoothstep(0.0, 0.12, UV.y) * smoothstep(1.0, 0.88, UV.y);
+	float a = edge * yfade * pow(1.0 - UV.y, 1.6);
+	a *= 0.75 + 0.25 * sin(time * 0.7 + UV.x * 5.0);
+	ALBEDO = vec3(1.0, 0.90, 0.62) * a * 0.16;
+	ALPHA = 1.0;
+}
+"""
+	ray_mat = ShaderMaterial.new()
+	ray_mat.shader = rsh
+	var ray_spots := [Vector3(5.0, 3.4, -7.0), Vector3(-4.2, 3.6, -9.5), Vector3(2.0, 3.8, -13.5)]
+	for spot in ray_spots:
+		for ry in [0.6, 0.6 + PI / 2.0]:
+			var q := MeshInstance3D.new()
+			var pm := PlaneMesh.new()
+			pm.size = Vector2(3.2, 8.0)
+			q.mesh = pm
+			q.material_override = ray_mat
+			q.position = spot
+			q.rotation = Vector3(1.35, ry, 0.45)
+			q.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			add_child(q)
+
 	# --- Camera: slow 3rd-person drift framing hero + house ---
 	cam = Camera3D.new()
 	cam.fov = 52.0
@@ -236,7 +323,7 @@ func update_scene() -> void:
 	cam.look_at(target, Vector3.UP)
 	if hero:
 		hero.position.y = 0.03 * sin(t * 2.0)
-	var mats: Array = [sky_mat, ground_mat]
+	var mats: Array = [sky_mat, ground_mat, water_mat, ray_mat]
 	for m in mats:
 		if m:
 			m.set_shader_parameter("time", t)
